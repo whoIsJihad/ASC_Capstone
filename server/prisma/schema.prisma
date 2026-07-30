@@ -6,8 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // User model: teachers and students
@@ -81,6 +82,8 @@ model Submission {
   id                Int       @id @default(autoincrement())
   assignment_id     Int
   student_id        Int
+  status            SubmissionStatus @default(PENDING)
+  worksheet_assets  Json?
   submitted_at      DateTime  @default(now())
   updated_at        DateTime  @updatedAt
 
@@ -91,6 +94,14 @@ model Submission {
   grades            Grade[]
 
   @@map("submissions")
+}
+
+enum SubmissionStatus {
+  PENDING
+  PROCESSING
+  GRADED
+  FAILED
+  MANUAL_REVIEW_REQUIRED
 }
 
 // Answer: individual answer to a question
