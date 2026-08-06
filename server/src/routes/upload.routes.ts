@@ -16,6 +16,12 @@ uploadRouter.post("/signed-url", authorize(ROLE.student), validate(createSignedU
   try {
     const { file_name, content_type } = createSignedUploadSchema.shape.body.parse(req.body);
     const bucket = req.app.get("supabaseBucket") as string;
+    console.log("[upload] signed-url requested", {
+      userId: req.user!.id,
+      bucket,
+      file_name,
+      content_type
+    });
     const safeFileName = file_name
       .trim()
       .replace(/[^a-zA-Z0-9._-]/g, "_")
@@ -25,8 +31,13 @@ uploadRouter.post("/signed-url", authorize(ROLE.student), validate(createSignedU
     const { data, error } = await supabase.storage.from(bucket).createSignedUploadUrl(storagePath);
 
     if (error || !data) {
+      console.error("[upload] createSignedUploadUrl failed", error);
       throw new HttpError(500, error?.message || "Failed to create signed upload URL");
     }
+
+    console.log("[upload] signed-url created", {
+      path: data.path
+    });
 
     res.status(201).json({
       bucket,
@@ -39,6 +50,7 @@ uploadRouter.post("/signed-url", authorize(ROLE.student), validate(createSignedU
       content_type
     });
   } catch (error) {
+    console.error("[upload] route failed", error);
     next(error);
   }
 });

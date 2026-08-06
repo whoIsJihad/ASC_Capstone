@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const worksheetAssetSchema = z.object({
   storage_path: z.string().min(1),
+  file_name: z.string().min(1).optional(),
+  inline_data_base64: z.string().min(1).optional(),
   public_url: z.string().url().optional(),
   mime_type: z.string().min(1).optional(),
   page_number: z.number().int().positive().optional()

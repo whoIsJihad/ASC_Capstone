@@ -9,6 +9,14 @@ class AuthInterceptor(
     private val tokenStore: TokenStore
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
+        val skipAppAuth = chain.request().header("X-Skip-App-Auth") == "true"
+        if (skipAppAuth) {
+            val request = chain.request().newBuilder()
+                .removeHeader("X-Skip-App-Auth")
+                .build()
+            return chain.proceed(request)
+        }
+
         val existingAuthorization = chain.request().header("Authorization")
         if (!existingAuthorization.isNullOrBlank()) {
             return chain.proceed(chain.request())

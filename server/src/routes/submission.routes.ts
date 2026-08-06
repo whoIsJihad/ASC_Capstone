@@ -15,6 +15,13 @@ submissionRouter.use(authenticate);
 submissionRouter.post("/", authorize(ROLE.student), validate(createSubmissionSchema), async (req, res, next) => {
   try {
     const { assignment_id, answers, worksheet_assets, evaluation } = createSubmissionSchema.shape.body.parse(req.body);
+    console.log("[submission] create requested", {
+      userId: req.user!.id,
+      assignment_id,
+      worksheetAssetCount: worksheet_assets?.length ?? 0,
+      answerCount: answers?.length ?? 0,
+      hasEvaluation: Boolean(evaluation)
+    });
 
     const submittedAnswers = answers ?? [];
 
@@ -58,48 +65,50 @@ submissionRouter.post("/", authorize(ROLE.student), validate(createSubmissionSch
           )
         : null;
 
-    const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-      const submission = await tx.submission.create({
-        data: {
-          assignment_id,
-          student_id: req.user!.id,
-          status: shouldGradeNow ? "GRADED" : "PENDING",
-          worksheet_assets: worksheet_assets ?? undefined,
-          answers: submittedAnswers.length
-            ? {
-                create: submittedAnswers.map((answer) => ({
-                  question_id: answer.question_id,
-                  answer_text: answer.answer_text
-                }))
-              }
-            : undefined
-        },
-        include: {
-          answers: true
-        }
-      });
-
-      if (!graded) {
-        return { submission, grade: null };
+    const submission = await prisma.submission.create({
+      data: {
+        assignment_id,
+        student_id: req.user!.id,
+        status: shouldGradeNow ? "GRADED" : "PENDING",
+        worksheet_assets: worksheet_assets ?? undefined,
+        answers: submittedAnswers.length
+          ? {
+              create: submittedAnswers.map((answer) => ({
+                question_id: answer.question_id,
+                answer_text: answer.answer_text
+              }))
+            }
+          : undefined
+      },
+      include: {
+        answers: true
       }
+    });
 
-      const grade = await tx.grade.create({
-        data: {
-          assignment_id,
-          submission_id: submission.id,
-          student_id: req.user!.id,
-          obtained_marks: graded.obtainedMarks,
-          feedback: graded.feedback || null,
-          confidence: graded.confidence,
-          graded_by: graded.source
-        }
-      });
+    const grade = !graded
+      ? null
+      : await prisma.grade.create({
+          data: {
+            assignment_id,
+            submission_id: submission.id,
+            student_id: req.user!.id,
+            obtained_marks: graded.obtainedMarks,
+            feedback: graded.feedback || null,
+            confidence: graded.confidence,
+            graded_by: graded.source
+          }
+        });
 
-      return { submission, grade };
+    const result = { submission, grade };
+
+    console.log("[submission] created", {
+      submissionId: result.submission.id,
+      gradeId: result.grade?.id ?? null
     });
 
     res.status(201).json(result);
   } catch (error) {
+    console.error("[submission] route failed", error);
     next(error);
   }
 });

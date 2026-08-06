@@ -52,6 +52,8 @@ data class SignedUploadResponse(
 
 data class WorksheetAsset(
     val storage_path: String,
+    val file_name: String? = null,
+    val inline_data_base64: String? = null,
     val public_url: String? = null,
     val mime_type: String? = null,
     val page_number: Int? = null

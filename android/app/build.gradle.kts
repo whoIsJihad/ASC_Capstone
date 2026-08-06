@@ -15,7 +15,7 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.122:3000/api/\"")
+        buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.104:3000/api/\"")
     }
 
     buildFeatures {

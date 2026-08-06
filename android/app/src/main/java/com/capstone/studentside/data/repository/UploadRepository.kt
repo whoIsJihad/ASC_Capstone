@@ -21,13 +21,14 @@ class UploadRepository(
         val request = Request.Builder()
             .url(uploadUrl)
             .put(bytes.toRequestBody(contentType.toMediaType()))
+            .header("X-Skip-App-Auth", "true")
             .header("x-upsert", "false")
             .build()
 
         okHttpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
                 val body = response.body?.string().orEmpty()
-                throw IllegalStateException("Upload failed (${response.code}): $body")
+                throw IllegalStateException("Supabase upload failed (${response.code}): $body")
             }
         }
     }

@@ -110,7 +110,7 @@ class ScanViewModel(
             }.onFailure { error ->
                 _uiState.value = _uiState.value.copy(
                     isSubmitting = false,
-                    error = error.message ?: "Submission failed"
+                    error = SubmissionRepository.extractErrorMessage(error)
                 )
             }
         }

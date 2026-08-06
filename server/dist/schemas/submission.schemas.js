@@ -4,6 +4,8 @@ exports.overrideGradeSchema = exports.createSubmissionSchema = void 0;
 const zod_1 = require("zod");
 const worksheetAssetSchema = zod_1.z.object({
     storage_path: zod_1.z.string().min(1),
+    file_name: zod_1.z.string().min(1).optional(),
+    inline_data_base64: zod_1.z.string().min(1).optional(),
     public_url: zod_1.z.string().url().optional(),
     mime_type: zod_1.z.string().min(1).optional(),
     page_number: zod_1.z.number().int().positive().optional()
