@@ -22,16 +22,30 @@ const loginLimiter = rateLimit({
 authRouter.post("/register", validate(registerSchema), async (req, res, next) => {
   try {
     const { email, password, role } = registerSchema.shape.body.parse(req.body);
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        email: {
+          equals: normalizedEmail,
+          mode: "insensitive"
+        }
+      }
+    });
 
     if (!env.STUDENT_SELF_REGISTER && role === ROLE.student) {
       throw new HttpError(403, "Student self registration is disabled");
+    }
+
+    if (existingUser) {
+      throw new HttpError(409, "An account with this email already exists");
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
       data: {
-        email,
+        email: normalizedEmail,
         password_hash: passwordHash,
         role
       }
@@ -55,8 +69,16 @@ authRouter.post("/register", validate(registerSchema), async (req, res, next) =>
 authRouter.post("/login", loginLimiter, validate(loginSchema), async (req, res, next) => {
   try {
     const { email, password } = loginSchema.shape.body.parse(req.body);
+    const normalizedEmail = email.trim().toLowerCase();
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findFirst({
+      where: {
+        email: {
+          equals: normalizedEmail,
+          mode: "insensitive"
+        }
+      }
+    });
     if (!user) {
       throw new HttpError(401, "Invalid credentials");
     }
