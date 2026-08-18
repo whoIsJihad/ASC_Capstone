@@ -36,3 +36,7 @@ This platform allows teachers to create assignments with custom grading rubrics,
 * **Real-time:** Socket.io
 * **Auth:** Clerk / Auth0
 * **Infrastructure:** Docker (for future sandbox execution)
+
+## API Testing
+
+For step-by-step endpoint testing (auth, assignments, submissions, grades), see [docs/api-testing.md](docs/api-testing.md).

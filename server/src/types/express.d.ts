@@ -1,4 +1,5 @@
 import type { Role } from "./auth";
+import type { Multer } from "multer";
 
 declare global {
   namespace Express {
@@ -9,6 +10,7 @@ declare global {
 
     interface Request {
       user?: UserContext;
+      files?: Multer.File[];
     }
   }
 }

@@ -99,6 +99,7 @@ model Answer {
   submission_id     Int
   question_id       Int
   answer_text       String    @db.Text
+  answer_image_path String?   @db.Text
   created_at        DateTime  @default(now())
   updated_at        DateTime  @updatedAt
 
